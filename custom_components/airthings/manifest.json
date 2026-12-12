@@ -23,7 +23,7 @@
   "iot_class": "cloud_polling",
   "loggers": ["airthings"],
   "requirements": [
-    "airthings-cloud@git+https://github.com/wmorland/pyAirthings.git@sample-history"
+    "airthings-cloud@git+https://github.com/wmorland/pyAirthings.git@home-assistant"
   ],
   "version": "2026.12.12",
   "issue_tracker": "https://github.com/wmorland/ha-airthings/issues"

@@ -6,7 +6,7 @@
 set -eu
 
 core="${1:-../home-assistant_core}"
-library_branch="${2:-sample-history}"
+library_branch="${2:-home-assistant}"
 component=homeassistant/components/airthings
 destination="$(cd "$(dirname "$0")" && pwd)/custom_components/airthings"
 
