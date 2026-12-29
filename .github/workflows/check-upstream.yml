@@ -1,0 +1,44 @@
+name: Check upstream
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  CORE_FORK: wmorland/home-assistant_core
+  CORE_BRANCH: airthings-rate-limit-backoff
+  LIBRARY_FORK_OWNER: wmorland
+  LIBRARY_BRANCH: home-assistant
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare the branches with upstream
+        run: |
+          status=0
+
+          # The compare is from the fork, which shares its commits with upstream
+          sha=$(gh api "repos/home-assistant/core/commits?sha=dev&path=homeassistant/components/airthings&per_page=1" --jq '.[0].sha')
+          state=$(gh api "repos/$CORE_FORK/compare/$sha...$CORE_BRANCH" --jq '.status')
+          if [ "$state" = ahead ] || [ "$state" = identical ]; then
+            echo "$CORE_BRANCH has the latest upstream Airthings commit, $sha"
+          else
+            echo "::error::$CORE_BRANCH lacks the upstream Airthings commit $sha, see the README"
+            status=1
+          fi
+
+          behind=$(gh api "repos/Danielhiversen/pyAirthings/compare/main...$LIBRARY_FORK_OWNER:$LIBRARY_BRANCH" --jq '.behind_by')
+          if [ "$behind" = 0 ]; then
+            echo "$LIBRARY_BRANCH has every commit of pyAirthings main"
+          else
+            echo "::error::$LIBRARY_BRANCH lacks $behind commits of pyAirthings main, see the README"
+            status=1
+          fi
+
+          exit $status

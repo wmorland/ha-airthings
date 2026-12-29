@@ -11,3 +11,16 @@ the core branch only in `manifest.json`: its `requirements`, and the `version` a
 
 Install it by adding this repository to HACS as a custom repository of type
 Integration.
+
+## Keeping it up to date
+
+The Check upstream workflow runs every Monday and fails when upstream has
+changes that the branches this copy is built from lack. When it does, or when a
+Home Assistant beta is out:
+
+1. In pyAirthings, rebase the branches that are not merged upstream on
+   `upstream/main`, rebuild `home-assistant` by merging them into `main`, and push.
+2. In the core checkout, rebase `airthings-rate-limit-backoff` on `upstream/dev`,
+   run the Airthings tests, and push.
+3. Run `./sync.sh` here, commit and push.
+4. Update the integration in HACS and restart Home Assistant.
